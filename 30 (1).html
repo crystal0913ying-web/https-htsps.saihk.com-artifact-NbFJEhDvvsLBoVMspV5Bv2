@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>獅子會何德心小學：粗心小獅除錯偵探社（30題校本版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+
+    /* 溫暖明亮與深藍偵探背景（呼應校服深藍與金黃配色） */
+    .detective-bg {
+      background-image: 
+        radial-gradient(circle at 12% 18%, rgba(250, 204, 21, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+        linear-gradient(135deg, #0b1938 0%, #172b56 100%);
+    }
+
+    /* 題目重點字眼紅圈高亮 */
+    .kw {
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-radius: 8px;
+      padding: 0 3px;
+    }
+
+    .kw-active {
+      display: inline-block;
+      color: #e11d48;
+      font-weight: 900;
+      padding: 0 10px;
+      margin: 0 3px;
+      background-color: #ffe4e6;
+      border: 3px solid #f43f5e;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.25);
+      transform: scale(1.06) rotate(-1deg);
+    }
+
+    /* 動畫特效 */
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    @keyframes mascotBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-8px) scale(1.04); }
+      70% { transform: translateY(-2px) scale(0.98); }
+    }
+    .animate-mascot-bounce {
+      animation: mascotBounce 1.4s ease-in-out infinite;
+    }
+
+    @keyframes mascotShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-4deg); }
+      40% { transform: rotate(4deg); }
+      60% { transform: rotate(-3deg); }
+      80% { transform: rotate(3deg); }
+    }
+    .animate-mascot-shock {
+      animation: mascotShake 0.55s ease-in-out;
+    }
+
+    @keyframes pulseRed {
+      0%, 100% { background-color: #e11d48; transform: scale(1); }
+      50% { background-color: #9f1239; transform: scale(1.06); }
+    }
+    .timer-urgent {
+      animation: pulseRed 0.65s infinite;
+    }
+
+    @keyframes stickerPop {
+      0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+      70% { transform: scale(1.15) rotate(6deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .animate-sticker {
+      animation: stickerPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes radarSpin {
+      0% { transform: rotate(0deg) scale(0.95); opacity: 0.6; }
+      50% { transform: rotate(180deg) scale(1.05); opacity: 1; }
+      100% { transform: rotate(360deg) scale(0.95); opacity: 0.6; }
+    }
+    .animate-radar {
+      animation: radarSpin 6s linear infinite;
+    }
+
+    /* 吉祥物立繪柔和白底光暈與懸浮陰影 */
+    .mascot-card {
+      background: radial-gradient(circle at center, #ffffff 65%, #f1f5f9 100%);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(251, 191, 36, 0.7);
+    }
+
+    /* 自訂捲軸隱藏 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="detective-bg min-h-screen flex flex-col justify-between select-none">
+
+  <!-- 頂部課堂工具列與晉級進度條 -->
+  <header class="bg-slate-900/95 border-b-2 border-amber-400/50 sticky top-0 z-40 backdrop-blur-md shadow-xl">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      
+      <!-- 品牌與校本標題 -->
+      <div class="flex items-center gap-3">
+        <div id="header-mascot-slot" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white border-2 border-amber-400 overflow-hidden flex items-center justify-center shadow-lg shadow-amber-500/30 animate-float flex-shrink-0">
+          <!-- 校本小獅頭像由 JS 注入 -->
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="bg-amber-400 text-slate-950 text-xs font-black px-2.5 py-0.5 rounded-lg shadow-sm">
+              獅子會何德心小學
+            </span>
+            <h1 class="text-lg sm:text-2xl font-black tracking-wide text-amber-300">粗心小獅除錯偵探社</h1>
+            <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs font-black px-2.5 py-0.5 rounded-full hidden md:inline-block">
+              30題校本互動版
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 課堂工具按鈕組：載入校本原圖 + 目錄 + 30秒計時器 + 音效 + 計分板 -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+        
+        <!-- 隱藏的圖片選擇器（支援選取老師上載的兩張校本原圖） -->
+        <input type="file" id="mascot-file-input" accept="image/*" multiple class="hidden" onchange="handleMascotUpload(event)">
+        <button onclick="document.getElementById('mascot-file-input').click()" title="選取這兩張校本公仔圖片，即時顯示一模一樣的原圖" class="flex items-center gap-1.5 px-3 py-2 bg-purple-500/25 hover:bg-purple-500/40 text-purple-200 border border-purple-400/60 font-black text-xs sm:text-sm rounded-2xl transition active:scale-95 cursor-pointer shadow">
+          <span>🖼️</span>
+          <span id="upload-btn-label">載入這兩張原圖</span>
+        </button>
+
+        <!-- 快速跳題目錄按鈕 -->
+        <button onclick="toggleCatalogModal()" class="flex items-center gap-1.5 px-3 py-2 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/50 font-black text-xs sm:text-sm rounded-2xl transition active:scale-95 cursor-pointer">
+          <span>📋</span>
+          <span>快速跳題目錄</span>
+        </button>
+
+        <!-- 30秒白板計時器 -->
+        <div class="flex items-center bg-slate-800 border border-slate-600 rounded-2xl p-1 shadow-inner">
+          <div id="timer-display" class="px-2.5 py-1 rounded-xl font-black text-base sm:text-lg text-emerald-400 tabular-nums transition-colors">
+            ⏱️ 30s
+          </div>
+          <button id="timer-toggle-btn" onclick="toggleTimer()" class="px-2.5 py-1 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 text-xs sm:text-sm font-black rounded-xl transition cursor-pointer">
+            開始
+          </button>
+          <button onclick="resetTimer()" title="重設計時器" class="ml-1 p-1 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition cursor-pointer text-sm">
+            🔄
+          </button>
+        </div>
+
+        <!-- 音效開關 -->
+        <button id="sound-btn" onclick="toggleSound()" title="開關音效" class="p-2 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-2xl text-base transition cursor-pointer">
+          🔊
+        </button>
+
+        <!-- 分組計分板開關 -->
+        <button onclick="toggleScoreboard()" class="flex items-center gap-1.5 px-3 py-2 bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black text-xs sm:text-sm rounded-2xl shadow-md transition cursor-pointer">
+          <span>🏆</span>
+          <span>分組計分板</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 分類篩選按鈕列 + 五大偵探徽章晉級進度條 -->
+    <div class="bg-slate-950/70 border-t border-slate-800 px-3 sm:px-5 py-2">
+      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        
+        <!-- 分類篩選按鈕 -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer bg-amber-400 text-slate-950 shadow">
+            全部 30 題
+          </button>
+          <button onclick="setFilter('basic')" id="filter-basic" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-emerald-300 hover:bg-slate-700 border border-emerald-500/30">
+            🌱 基礎熱身 (1-12)
+          </button>
+          <button onclick="setFilter('intermediate')" id="filter-intermediate" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-amber-300 hover:bg-slate-700 border border-amber-500/30">
+            ⚡ 進階陷阱 (13-22)
+          </button>
+          <button onclick="setFilter('challenge')" id="filter-challenge" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-rose-300 hover:bg-slate-700 border border-rose-500/30">
+            🔥 終極挑戰 (23-30)
+          </button>
+        </div>
+
+        <!-- 五大偵探徽章晉級進度條 -->
+        <div class="flex items-center gap-3 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-3.5 py-1.5">
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <span id="rank-icon" class="text-lg sm:text-xl">🔰</span>
+            <span id="rank-title" class="text-xs sm:text-sm font-black text-amber-300">見習小偵探</span>
+          </div>
+          <div class="flex-grow sm:w-44 md:w-56 h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+            <div id="rank-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-500" style="width: 0%;"></div>
+          </div>
+          <span id="solved-count-text" class="text-xs font-black text-slate-300 tabular-nums flex-shrink-0">
+            已破 0 / 30 案
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 可折疊的課堂分組計分板 -->
+    <div id="scoreboard-panel" class="hidden bg-slate-800/95 border-t-2 border-amber-400/50 px-4 py-3 shadow-2xl">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs sm:text-sm font-black text-amber-300">🏆 課堂小組龍虎榜（點擊 +1 / -1 即時計分）</span>
+          <button onclick="resetAllScores()" class="text-xs text-slate-400 hover:text-rose-300 underline cursor-pointer">全部歸零</button>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="teams-container"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主遊戲舞台 -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-4 sm:py-6 flex flex-col gap-4 sm:gap-5 relative">
+
+    <!-- 顯眼的一鍵載入圖片提示橫幅（載入後自動隱藏） -->
+    <div id="upload-banner" class="bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 border-2 border-amber-300 rounded-3xl p-4 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop-in">
+      <div class="flex items-center gap-3 text-center sm:text-left">
+        <span class="text-3xl sm:text-4xl">🖼️</span>
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-amber-300">尚未載入校本公仔圖片？</h3>
+          <p class="text-xs sm:text-sm text-white/90">請點擊右方按鈕，一次過全選您電腦裡的「課室揮手圖」與「1st獎盃100分圖」即可立即顯示！</p>
+        </div>
+      </div>
+      <button onclick="document.getElementById('mascot-file-input').click()" class="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black text-sm sm:text-base rounded-2xl shadow-lg whitespace-nowrap cursor-pointer transition">
+        📂 立即選取這兩張圖片
+      </button>
+    </div>
+
+    <!-- 案件標頭資訊 + 評估重點標籤 + 老師互動控制鈕 -->
+    <div class="flex flex-wrap items-center justify-between gap-2.5 relative z-10">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="case-number-badge" class="bg-amber-400 text-slate-950 px-3.5 py-1 rounded-full text-sm sm:text-base font-black shadow">
+          案件 #1
+        </span>
+        <span id="difficulty-badge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-3.5 py-1 rounded-full text-sm sm:text-base font-black">
+          ⭐ 基礎熱身
+        </span>
+        <span id="focus-badge" class="bg-indigo-500/25 text-indigo-200 border border-indigo-400/40 px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold">
+          📌 評估重點：倍數概念
+        </span>
+        <span id="case-title-badge" class="bg-slate-800 text-sky-300 border border-sky-500/30 px-3.5 py-1 rounded-full text-sm sm:text-base font-bold">
+          案件名稱
+        </span>
+      </div>
+
+      <!-- 圈出重點字眼按鈕 -->
+      <button id="keyword-btn" onclick="toggleKeywords()" class="flex items-center gap-1.5 px-4 py-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border-2 border-rose-500/50 rounded-2xl font-black text-sm sm:text-base transition active:scale-95 cursor-pointer shadow">
+        <span>⭕</span>
+        <span id="keyword-btn-text">圈出題目重點字眼</span>
+      </button>
+    </div>
+
+    <!-- 題目卡片 (高對比白色大字卡，專為投影機設計) -->
+    <section class="bg-white text-slate-900 rounded-3xl p-5 sm:p-7 shadow-2xl border-4 border-amber-400 relative z-10">
+      <div class="absolute -top-4 left-6 bg-amber-400 text-slate-950 font-black px-4 py-1 rounded-full text-xs sm:text-sm shadow flex items-center gap-1.5">
+        <span>📋</span>
+        <span>評估題目</span>
+      </div>
+      <div id="solved-tag" class="hidden absolute -top-4 right-6 bg-emerald-500 text-white font-black px-3.5 py-1 rounded-full text-xs sm:text-sm shadow flex items-center gap-1">
+        <span>✅</span>
+        <span>已破案</span>
+      </div>
+      <div id="question-text" class="text-2xl sm:text-3xl md:text-4xl font-black leading-relaxed text-slate-800 mt-1"></div>
+      <div id="options-grid" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5"></div>
+    </section>
+
+    <!-- 粗心小獅的錯誤回答區 (融入校本小獅吉祥物原圖 + 動態情境貼紙) -->
+    <section class="bg-slate-800/90 border-2 border-slate-600 rounded-3xl p-4 sm:p-6 shadow-xl flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+      <!-- 小獅子校本立繪（直接載入老師上載的原圖 + 動態表情配件） -->
+      <div class="flex-shrink-0 flex flex-col items-center">
+        <div id="lion-mascot-frame" class="w-32 h-40 sm:w-40 sm:h-48 rounded-2xl mascot-card overflow-hidden flex items-center justify-center transition-all duration-300 relative p-1">
+          <!-- 直接載入老師原圖：黑板教學小獅 / 圓規小獅 -->
+        </div>
+        <span id="xiaoming-mood-tag" class="mt-2 bg-amber-400 text-slate-950 text-xs sm:text-sm font-black px-3 py-1 rounded-full shadow">
+          粗心小獅：自信滿滿 😎
+        </span>
+      </div>
+
+      <!-- 對話氣泡 -->
+      <div class="flex-grow bg-slate-900/95 border border-slate-700 rounded-2xl p-4 sm:p-5 w-full relative">
+        <div class="flex items-center gap-2 text-amber-300 font-black text-sm sm:text-base mb-1.5">
+          <span>💬</span>
+          <span>粗心小獅在黑板寫下的回答：</span>
+        </div>
+        <p id="xiaoming-answer" class="text-xl sm:text-2xl md:text-3xl font-black text-rose-400 leading-snug"></p>
+        <p id="xiaoming-reason" class="mt-2 text-base sm:text-lg text-slate-300 font-medium"></p>
+      </div>
+    </section>
+
+    <!-- 神探小熊線索提示框 (點擊「神探小熊線索提示」後顯示，融入戴偵探帽小熊吉祥物) -->
+    <div id="clue-box" class="hidden animate-pop-in bg-indigo-950/95 border-2 border-indigo-400 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4 shadow-xl">
+      <div id="bear-detective-slot" class="w-28 h-36 sm:w-32 sm:h-40 rounded-2xl mascot-card overflow-hidden flex-shrink-0 flex items-center justify-center animate-float p-1">
+        <!-- 直接載入老師原圖：戴偵探帽拿放大鏡神探小熊 -->
+      </div>
+      <div class="flex-grow text-center sm:text-left">
+        <span class="inline-block bg-indigo-500/30 text-indigo-200 border border-indigo-400/50 px-3 py-0.5 rounded-full font-black text-xs sm:text-sm mb-1.5">
+          🔍 神探小熊放大鏡線索（引導思考，不爆雷）
+        </span>
+        <p id="clue-text" class="text-white text-lg sm:text-2xl font-bold leading-snug"></p>
+      </div>
+    </div>
+
+    <!-- 三個主要互動按鈕區 -->
+    <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 my-1">
+      <button onclick="toggleClue()" class="flex items-center gap-2 px-5 py-3.5 sm:px-6 sm:py-4 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-black text-base sm:text-xl rounded-2xl shadow-lg border-2 border-indigo-400/50 transition cursor-pointer">
+        <span>🔍</span>
+        <span>神探小熊線索提示</span>
+      </button>
+
+      <button id="reveal-btn" onclick="revealTruth()" class="flex items-center gap-2 px-6 py-3.5 sm:px-9 sm:py-4 bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-300 hover:to-rose-400 active:scale-95 text-slate-950 font-black text-lg sm:text-2xl rounded-2xl shadow-xl shadow-orange-500/30 transition cursor-pointer">
+        <span>💡</span>
+        <span>揭曉真相（破案！）</span>
+      </button>
+
+      <button id="next-top-btn" onclick="changeRound(1)" class="flex items-center gap-2 px-5 py-3.5 sm:px-6 sm:py-4 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:pointer-events-none active:scale-95 text-slate-950 font-black text-base sm:text-xl rounded-2xl shadow-lg transition cursor-pointer">
+        <span>下一題</span>
+        <span>➡️</span>
+      </button>
+    </div>
+
+    <!-- 真相揭曉區 (破案後顯示：校本吉祥物慶祝立繪 + 鼓勵金句 + 錯誤分析 + 正解與錦囊) -->
+    <section id="truth-panel" class="hidden animate-pop-in flex flex-col gap-4">
+      
+      <!-- 校本吉祥物慶祝與老師鼓勵金句橫幅 -->
+      <div class="bg-gradient-to-r from-amber-400/25 via-emerald-400/20 to-sky-400/25 border-2 border-amber-400 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4 sm:gap-6 shadow-xl">
+        <div id="celebrate-mascot-slot" class="w-36 h-36 sm:w-44 sm:h-44 rounded-2xl mascot-card overflow-hidden flex-shrink-0 flex items-center justify-center animate-mascot-bounce p-1">
+          <!-- 直接載入老師原圖：小獅與小熊雙拍檔 / 舉數字牌小熊 -->
+        </div>
+        <div class="text-center sm:text-left">
+          <span id="celebrate-badge-label" class="inline-block bg-amber-400 text-slate-950 text-xs sm:text-sm font-black px-3 py-0.5 rounded-full mb-1.5 shadow-sm">
+            🦁🐻 小獅與小熊齊齊讚好！
+          </span>
+          <p id="encouragement-text" class="text-xl sm:text-2xl md:text-3xl font-black text-white leading-snug"></p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        <!-- 粗心小獅錯在哪裡 -->
+        <div class="bg-rose-950/90 border-2 border-rose-500 rounded-3xl p-5 sm:p-6 shadow-xl">
+          <div class="flex items-center gap-2 text-rose-400 font-black text-xl sm:text-2xl mb-2.5">
+            <span>❌</span>
+            <span>粗心小獅錯在哪裡？</span>
+          </div>
+          <p id="error-explanation" class="text-lg sm:text-xl text-rose-100 leading-relaxed font-medium"></p>
+        </div>
+
+        <!-- 正確答案與老師解題小錦囊 -->
+        <div class="bg-emerald-950/90 border-2 border-emerald-500 rounded-3xl p-5 sm:p-6 shadow-xl">
+          <div class="flex items-center gap-2 text-emerald-400 font-black text-xl sm:text-2xl mb-2">
+            <span>✅</span>
+            <span>正確答案</span>
+          </div>
+          <div id="correct-answer" class="text-2xl sm:text-3xl font-black text-amber-300 mb-3 bg-emerald-900/70 px-4 py-2 rounded-2xl border border-emerald-500/40 inline-block"></div>
+          
+          <div class="flex items-center gap-1.5 text-emerald-300 font-black text-base sm:text-lg mb-1">
+            <span>📝</span>
+            <span>老師與神探小熊解題錦囊：</span>
+          </div>
+          <p id="teacher-tip" class="text-base sm:text-xl text-emerald-100 leading-relaxed font-medium"></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部關卡導航欄 -->
+  <footer class="bg-slate-900/95 border-t border-slate-800 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <button id="prev-btn" onclick="changeRound(-1)" class="px-4 sm:px-5 py-2.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-white font-black text-sm sm:text-base rounded-2xl border border-slate-600 transition active:scale-95 cursor-pointer">
+        ⬅️ 上一題
+      </button>
+
+      <div class="text-center">
+        <span id="footer-progress-label" class="text-sm sm:text-base font-black text-amber-300">
+          目前顯示：第 1 / 30 題
+        </span>
+      </div>
+
+      <button id="next-btn" onclick="changeRound(1)" class="px-4 sm:px-5 py-2.5 bg-amber-400 hover:bg-amber-300 disabled:opacity-40 disabled:pointer-events-none text-slate-950 font-black text-sm sm:text-base rounded-2xl shadow transition active:scale-95 cursor-pointer">
+        下一題 ➡️
+      </button>
+    </div>
+  </footer>
+
+  <!-- 快速跳題目錄彈出視窗 -->
+  <div id="catalog-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl animate-pop-in">
+      
+      <!-- 彈窗標題 -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-amber-300">📋 30 題案件快速跳題目錄</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">點擊任何題號即可直接跳轉（綠色代表已破案）</p>
+        </div>
+        <button onclick="toggleCatalogModal()" class="w-10 h-10 rounded-2xl bg-slate-800 hover:bg-rose-600 text-white font-black text-xl flex items-center justify-center transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- 30 題網格清單 -->
+      <div id="catalog-grid" class="p-5 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 校本原圖管理系統：
+    // 專為老師最新兩張校本原圖設計：
+    // 1. classroom (Gemini_Generated_Image_yvm0w7yvm0w7yvm0.jpeg)：課室白板前揮手互動
+    // 2. trophy100 (Gemini_Generated_Image_mqbwmnmqbwmnmqbw (1).jpeg)：1st 獎盃與 100 分慶祝
+    // =========================================================================
+    const MASCOT_STORAGE_KEY = 'lions_htc_mascot_two_v1';
+    const defaultMascotFiles = {
+      classroom: "Gemini_Generated_Image_yvm0w7yvm0w7yvm0.jpeg",
+      trophy100: "Gemini_Generated_Image_mqbwmnmqbwmnmqbw (1).jpeg"
+    };
+
+    let customMascotData = {};
+    try {
+      const saved = localStorage.getItem(MASCOT_STORAGE_KEY);
+      if (saved) customMascotData = JSON.parse(saved);
+    } catch (e) {
+      console.warn("Storage read skipped", e);
+    }
+
+    function getMascotSrc(roleKey) {
+      return customMascotData[roleKey] || defaultMascotFiles[roleKey];
+    }
+
+    // 直接乾淨展示老師上載的兩張原圖
+    function buildMascotStage(roleKey, altText, moodState = "confident") {
+      const src = getMascotSrc(roleKey);
+      let imgClass = "w-full h-full object-contain rounded-xl transition-all duration-300 ";
+
+      if (moodState === "header") {
+        // 頂部校徽圓框特寫課室小獅頭像
+        imgClass = "w-full h-full object-cover object-left-top scale-150 translate-x-2 translate-y-2 rounded-xl";
+      } else if (moodState === "confident") {
+        imgClass = "w-full h-full object-cover rounded-xl transition-all duration-300 animate-float";
+      } else if (moodState === "thinking") {
+        imgClass = "w-full h-full object-cover rounded-xl transition-all duration-300 -rotate-2 scale-95";
+      } else if (moodState === "shocked") {
+        imgClass = "w-full h-full object-contain rounded-xl transition-all duration-300 scale-105";
+      } else if (moodState === "detective") {
+        imgClass = "w-full h-full object-cover rounded-xl transition-all duration-300 animate-float";
+      } else if (moodState.startsWith("celebrate")) {
+        imgClass = "w-full h-full object-contain rounded-xl";
+      }
+
+      return `<img src="${src}" alt="${altText}" onerror="handleImgMissing(this, '${altText}')" class="${imgClass}">`;
+    }
+
+    // 若預覽環境尚未載入本機圖片，顯示清晰引導按鈕讓老師一鍵選取原圖
+    function handleImgMissing(imgEl, label) {
+      const parent = imgEl.parentElement;
+      if (!parent) return;
+      parent.innerHTML = `
+        <button onclick="document.getElementById('mascot-file-input').click()" class="w-full h-full flex flex-col items-center justify-center text-center p-2 bg-amber-50 hover:bg-amber-100 text-slate-800 rounded-xl border-2 border-dashed border-amber-400 cursor-pointer transition">
+          <span class="text-2xl mb-1">🖼️</span>
+          <span class="text-xs font-black leading-tight text-slate-900">點擊載入<br>${label}原圖</span>
+        </button>
+      `;
+    }
+
+    // 處理老師選取這兩張原圖並自動配對
+    function handleMascotUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      let loadedCount = 0;
+
+      files.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const dataUrl = e.target.result;
+          const fname = file.name;
+
+          // 根據兩張圖片檔名自動精準配對
+          if (fname.includes('yvm0w7yvm0w7yvm0')) {
+            customMascotData.classroom = dataUrl;
+          } else if (fname.includes('mqbwmnmqbwmnmqbw')) {
+            customMascotData.trophy100 = dataUrl;
+          } else {
+            // 若檔案已重新命名，依選取順序分配給課室圖與獎盃圖
+            if (idx === 0) customMascotData.classroom = dataUrl;
+            else customMascotData.trophy100 = dataUrl;
+          }
+
+          // 若只選了一張，另一張也先暫用同一張確保無空白
+          if (files.length === 1) {
+            if (!customMascotData.classroom) customMascotData.classroom = dataUrl;
+            if (!customMascotData.trophy100) customMascotData.trophy100 = dataUrl;
+          }
+
+          loadedCount++;
+          if (loadedCount === files.length) {
+            try {
+              localStorage.setItem(MASCOT_STORAGE_KEY, JSON.stringify(customMascotData));
+            } catch (err) {
+              console.warn("Image too large for localStorage, kept in memory", err);
+            }
+            document.getElementById('upload-btn-label').textContent = `已載入 ${files.length} 張原圖 ✅`;
+            const banner = document.getElementById('upload-banner');
+            if (banner) banner.classList.add('hidden');
+            refreshAllMascots();
+            playSound('reveal');
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function refreshAllMascots() {
+      if (customMascotData.classroom || customMascotData.trophy100) {
+        const banner = document.getElementById('upload-banner');
+        if (banner) banner.classList.add('hidden');
+      }
+      const headerSlot = document.getElementById('header-mascot-slot');
+      if (headerSlot) headerSlot.innerHTML = buildMascotStage('classroom', '小獅小熊', 'header');
+
+      const bearSlot = document.getElementById('bear-detective-slot');
+      if (bearSlot) bearSlot.innerHTML = buildMascotStage('classroom', '課室拍檔', 'detective');
+
+      const celebrateSlot = document.getElementById('celebrate-mascot-slot');
+      if (celebrateSlot) celebrateSlot.innerHTML = buildMascotStage('trophy100', '1st獎盃與100分', 'celebrate_duo');
+
+      // 重新整理目前題目的立繪（未破案用課室揮手圖，已破案用 1st 獎盃 100 分圖）
+      const isTruthShown = !document.getElementById('truth-panel').classList.contains('hidden');
+      const lionFrameEl = document.getElementById('lion-mascot-frame');
+      if (lionFrameEl) {
+        if (isTruthShown) {
+          lionFrameEl.innerHTML = buildMascotStage('trophy100', '100分滿分慶祝', 'shocked');
+        } else {
+          lionFrameEl.innerHTML = buildMascotStage('classroom', '課室小獅與小熊', 'confident');
+        }
+      }
+    }
+
+    // 鼓勵金句庫
+    const encouragements = [
+      "太厲害了！連這麼細微的陷阱都逃不過何德心小偵探的法眼！",
+      "全班合作無間，你們的數學眼光比神探小熊的放大鏡還要銳利！",
+      "破案神速！小四偵探團的實力果然名不虛傳！",
+      "完全正確！你們已經成功幫粗心小獅避開單元評估大陷阱啦！",
+      "太棒了！老師、小獅和小熊都為你們的細心與專注感到無比驕傲！",
+      "思考得非常周全！保持這份敏銳度，評估一定拿滿分！",
+      "漂亮！這個評估重點你們已經掌握得滾瓜爛熟了！"
+    ];
+
+    // 完整 30 題由淺至深題庫（加入對應評估重點 focus 標籤）
+    const allCases = [
+      // ================= 第 1-12 題：基礎熱身區 =================
+      {
+        id: 1,
+        group: "basic",
+        stars: "⭐ 基礎熱身",
+        starStyle: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+        focus: "找出一個數的倍數",
+        title: "失蹤的第一個倍數",
+        questionHtml: "寫出 <span class='kw'>9 的最初 5 個倍數</span>。",
+        options: null,
+        clue: "數一數粗心小獅寫了幾個數字？一個數「自己本身」也是它的第 1 個倍數喔！",
+        xiaomingAnswer: "「18，27，36，45，54」",
+        xiaomingReason: "9 的倍數嘛，就是把 9 加上去：9+9=18，再加 9 是 27…… 我在黑板數了剛好 5 個！",
+        errorExplanation: "粗心小獅漏掉了最前面的「9」！任何數的第 1 個倍數都是它自己（9 × 1 = 9）。",
+        correctAnswer: "9，18，27，36，45",
+        teacherTip: "找一個數的「最初幾個倍數」，一定要從「× 1」開始！9×1=9、9×2=18、9×3=27、9×4=36、9×5=45。"
+      },
+      {
+        id: 2,
+        group: "basic",
+        stars: "⭐ 基礎熱身",
+        starStyle: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+        focus: "找出一個數的因數",
+        title: "不見了的頭和尾",
+        questionHtml: "寫出 <span class='kw'>12 的所有因數</span>。",
+        options: null,
+        clue: "12 可以被 1 整除嗎？12 可以被 12 自己整除嗎？",
+        xiaomingAnswer: "「2，3，4，6」",
+        xiaomingReason: "我想到 2×6=12 和 3×4=12，所以 12 的因數就是 2、3、4、6！",
+        errorExplanation: "粗心小獅漏掉了「1」和「12 自己本身」！這兩個永遠是任何大於 1 的數最基本的因數。",
+        correctAnswer: "1，2，3，4，6，12",
+        teacherTip: "找因數請用「頭尾配對法」，永遠由 1 開始除：1×12=12、2×6=12、3×4=12，這樣頭尾就絕對不會漏！"
+      },
+      {
+        id: 3,
+        group: "basic",
+        stars: "⭐ 基礎熱身",
+        starStyle: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+        focus: "質數與合成數概念",
+        title: "獨行俠「1」號的秘密",
+        questionHtml: "判斷對錯：「<span class='kw'>1 是質數</span>。」",
+        options: null,
+        clue: "質數必須有「2 個」不同的因數（1 和自己）。數一數數字「1」總共有幾個因數？",
+        xiaomingAnswer: "「對！1 一定是質數！」",
+        xiaomingReason: "1 不能被 2、3、5 整除，除了 1 之外就沒有其他因數了，所以 1 一定是質數！",
+        errorExplanation: "質數必須剛好有「2 個」不同的因數，而數字 1 只有「1 個」因數（就是它自己），所以不符合質數的定義。",
+        correctAnswer: "錯（❌）",
+        teacherTip: "全班一起記住必考口訣：「1 既不是質數，也不是合成數！」它是自然數裡的特別獨行俠。"
+      },
+      {
+        id: 4,
+        group: "basic",
+        stars: "⭐ 基礎熱身",
+        starStyle: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+        focus: "辨識 25 的倍數",
+        title: "25 的倍數大考驗",
+        questionHtml: "以下哪個數<span class='kw'>不是 25 的倍數</span>？",
+        options: ["A. 25", "B. 50", "C. 165", "D. 200"],
+        clue: "背一背 25 的倍數：25, 50, 75, 100, 125, 150, 175…… 留意它們的最後兩位數字！",
+        xiaomingAnswer: "「我選 A（25），或者每個都是？我覺得 165 是 25 的倍數！」",
+        xiaomingReason: "165 的個位數字是 5，5 的倍數不就是 25 的倍數嗎？所以 165 一定是 25 的倍數！",
+        errorExplanation: "個位是 5 只是「5 的倍數」，不一定是「25 的倍數」！165 ÷ 25 = 6 …… 15，除不盡！",
+        correctAnswer: "C. 165",
+        teacherTip: "25 的倍數有個超好用規律：最後兩位數字一定是「00、25、50 或 75」！165 結尾是 65，所以不是 25 的倍數。"
+      },
+      {
+        id: 5,
+        group: "basic",
+        stars: "⭐ 基礎熱身",
+        starStyle: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+        focus: "質數概念",
+        title: "誰才是最小的質數？",
+        questionHtml: "填空：<span class='kw'>最小的質數</span>是 ________。",
+        options: null,
+        clue: "既然 1 不是質數，那麼往後數下一個數字是誰？它有幾個因數？",
+        xiaomingAnswer: "「最小的質數是 1！」",
+        xiaomingReason: "在 1, 2, 3, 4, 5 裡面，1 是最小的數字，所以它當然是最小的質數！",
+        errorExplanation: "粗心小獅忘記了「1 不是質數」！既然 1 不是質數，質數家族的排頭兵就不是 1。",
+        correctAnswer: "2",
+        teacherTip: "2 的因數只有 1 和 2（剛好 2 個因數），所以「2 是最小的質數」，而且 2 也是質數中唯一的雙數！"
+      },
+      {
+        id: 6,
+        group: "basic",
+        stars: "⭐ 基礎熱身",
+        starStyle: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+        focus: "分辨倍數與因數",
+        title: "倍數與因數大混淆",
+        questionHtml: "寫出 <span class='kw'>15 的最初 4 個倍數</span>。",
+        options: null,
+        clue: "倍數是越乘越大（15×1, 15×2...），還是越除越小？看看小獅寫的數字比 15 大還是小？",
+        xiaomingAnswer: "「1，3，5，15」",
+        xiaomingReason: "我想到了 15 可以被 1, 3, 5, 15 整除，剛好有 4 個數字！",
+        errorExplanation: "粗心小獅把「倍數」和「因數」完全搞混了！1, 3, 5, 15 是 15 的「因數」，不是倍數。",
+        correctAnswer: "15，30，45，60",
+        teacherTip: "記住口訣：「因數小於或等於原數（由 1 開始）；倍數大於或等於原數（由自己開始乘法）」。15×1=15, 15×2=30, 15×3=45, 15×4=60。"
+      },
+      {
+        id: 7,
+        group: "basic",
+        stars: "⭐ 基礎熱身",
+        starStyle: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+        focus: "質數與合成數",
+        title: "7 是質數還是合成數？",
+        questionHtml: "判斷：<span class='kw'>7</span> 是質數還是合成數？",
+        options: null,
+        clue: "試試看除了 1×7 之外，還有哪兩個整數相乘會等於 7？",
+        xiaomingAnswer: "「7 是合成數！」",
+        xiaomingReason: "7 比 2 大，我覺得大一點的數字應該都是合成數吧？",
+        errorExplanation: "判斷質數或合成數不是看數字大小，而是看「因數的數量」！7 只能寫成 1×7，沒有其他因數。",
+        correctAnswer: "質數",
+        teacherTip: "7 的因數只有 1 和 7（只有 2 個因數），所以 7 是質數。只要有 3 個或以上因數的才叫合成數！"
+      },
+      {
+        id: 8,
+        group: "basic",
+        stars: "⭐ 基礎熱身",
+        starStyle: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+        focus: "找出一個數的所有因數",
+        title: "躲在中間的因數拍檔",
+        questionHtml: "找出 <span class='kw'>18 的所有因數</span>。",
+        options: null,
+        clue: "用乘法表想一想：1×18=18、2×9=18，那麼 3 乘以多少等於 18 呢？",
+        xiaomingAnswer: "「1，2，9，18」",
+        xiaomingReason: "我找了頭尾 1×18，又找了雙數 2×9，應該全部找齊了吧！",
+        errorExplanation: "粗心小獅漏掉了中間那一對因數「3 和 6」（3 × 6 = 18）！",
+        correctAnswer: "1，2，3，6，9，18",
+        teacherTip: "用頭尾配對法時，要依序檢查 1、2、3、4…… 直到中間相遇：1×18、2×9、3×6，4 和 5 都除不盡，這才算找完！"
+      },
+      {
+        id: 9,
+        group: "basic",
+        stars: "⭐ 基礎熱身",
+        starStyle: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+        focus: "最小公倍數 (L.C.M.)",
+        title: "偷懶直接相乘的陷阱",
+        questionHtml: "找出 <span class='kw'>4 和 6 的最小公倍數（L.C.M.）</span>。",
+        options: null,
+        clue: "分別列出 4 的倍數（4, 8, 12, 16...）和 6 的倍數（6, 12, 18...），看看哪個數字最早碰面？",
+        xiaomingAnswer: "「4 × 6 = 24，所以最小公倍數是 24！」",
+        xiaomingReason: "找公倍數最快的秘訣就是把兩個數字直接乘起來！",
+        errorExplanation: "24 雖然是 4 和 6 的公倍數，但不是「最小」的！在 24 之前還有一個更小的公倍數。",
+        correctAnswer: "12",
+        teacherTip: "千萬不要偷懶直接把兩數相乘！用列舉法：4 的倍數有 4, 8, 12…；6 的倍數有 6, 12…，最早出現的共同倍數是 12。"
+      },
+      {
+        id: 10,
+        group: "basic",
+        stars: "⭐ 基礎熱身",
+        starStyle: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+        focus: "最大公因數 (H.C.F.)",
+        title: "找最大，卻寫了最小？",
+        questionHtml: "找出 <span class='kw'>10 和 15 的最大公因數（H.C.F.）</span>。",
+        options: null,
+        clue: "10 和 15 都可以被 1 整除，但它們還能同時被哪一個更大的數字整除？",
+        xiaomingAnswer: "「最大公因數是 1！」",
+        xiaomingReason: "10 和 15 都有因數 1，所以 1 就是它們的公因數！",
+        errorExplanation: "1 雖然是 10 和 15 的公因數，但題目要求的是「最大」公因數（H.C.F.）！",
+        correctAnswer: "5",
+        teacherTip: "10 的因數：1, 2, 5, 10；15 的因數：1, 3, 5, 15。公因數有 1 和 5，題目問「最大」，所以要選 5！"
+      },
+      {
+        id: 11,
+        group: "basic",
+        stars: "⭐ 基礎熱身",
+        starStyle: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+        focus: "質數與合成數",
+        title: "雙數全部都是合成數？",
+        questionHtml: "判斷對錯：「<span class='kw'>所有的雙數都是合成數</span>。」",
+        options: null,
+        clue: "想一想所有雙數：2, 4, 6, 8, 10…… 裡面有沒有一個數字是質數？",
+        xiaomingAnswer: "「對！因為雙數全部都可以被 2 整除！」",
+        xiaomingReason: "既然雙數都能被 2 整除，那就代表它們都有 2 這個因數，所以全部都是合成數！",
+        errorExplanation: "粗心小獅忘記了「2」本身也是雙數！2 只有 1 和 2 兩個因數，所以 2 是質數，不是合成數。",
+        correctAnswer: "錯（❌）",
+        teacherTip: "這句話只要加上「大於 2 的雙數」就對了！2 是質數界唯一的雙數明星，其他大於 2 的雙數才是合成數。"
+      },
+      {
+        id: 12,
+        group: "basic",
+        stars: "⭐ 基礎熱身",
+        starStyle: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+        focus: "倍數的無限性",
+        title: "倍數到底數得完嗎？",
+        questionHtml: "問答：<span class='kw'>8 的倍數</span>總共有多少個？",
+        options: null,
+        clue: "8 乘以 10 是 80，那 8 乘以 100、乘以 1000、乘以 10000 呢？有盡頭嗎？",
+        xiaomingAnswer: "「共有 10 個！8, 16, 24, 32, 40, 48, 56, 64, 72, 80。」",
+        xiaomingReason: "乘法表只背到 8×10=80，所以 8 的倍數總共就只有這 10 個！",
+        errorExplanation: "乘法表只背到 10，不代表倍數只有 10 個！數字可以無限大，乘下去永遠沒有盡頭。",
+        correctAnswer: "無限個",
+        teacherTip: "重要概念對比：一個數的「因數」數量是有限的（最大是自己）；但一個數的「倍數」有無限個！"
+      },
+
+      // ================= 第 13-22 題：進階陷阱區 =================
+      {
+        id: 13,
+        group: "intermediate",
+        stars: "⭐⭐ 進階陷阱",
+        starStyle: "bg-amber-500/20 text-amber-300 border-amber-400/40",
+        focus: "指定範圍內的公倍數",
+        title: "衝出界線的公倍數",
+        questionHtml: "列出 <span class='kw'>30 以內</span>，3 和 4 的所有公倍數。",
+        options: null,
+        clue: "看看粗心小獅寫的最後一個數字「36」，它有沒有超過「30 以內」的規定？",
+        xiaomingAnswer: "「12，24，36」",
+        xiaomingReason: "3 和 4 的最小公倍數是 12，我列出 12 的倍數：12、24、36，全部寫出來最保險！",
+        errorExplanation: "粗心小獅沒有計錯數，但沒有圈出題目範圍「30 以內」！36 已經大於 30，寫出來反而整題扣分。",
+        correctAnswer: "12 和 24",
+        teacherTip: "審題第一招：看到「XX 以內」，立刻用紅筆圈起來！先找 L.C.M.=12，再數 12, 24, 36（超過30刪掉），答案只有 12 和 24。"
+      },
+      {
+        id: 14,
+        group: "intermediate",
+        stars: "⭐⭐ 進階陷阱",
+        starStyle: "bg-amber-500/20 text-amber-300 border-amber-400/40",
+        focus: "理解因數與倍數的關係",
+        title: "誰是誰的因數？",
+        questionHtml: "判斷對錯：「<span class='kw'>34 是 17 的因數</span>。」",
+        options: null,
+        clue: "想一想：因數通常比原數大，還是比原數小？誰能被誰整除？",
+        xiaomingAnswer: "「對！因為 34 ÷ 17 = 2，剛好除盡！」",
+        xiaomingReason: "34 除以 17 等於 2，沒有餘數，所以它們一定有因數關係！",
+        errorExplanation: "粗心小獅把「因數」和「倍數」的身份完全調轉了！大數是小數的倍數，小數才是大數的因數。",
+        correctAnswer: "錯（❌）",
+        teacherTip: "記住黃金口訣「大倍小因」：因為 34 ÷ 17 = 2，所以大數 34 是 17 的「倍數」，小數 17 才是 34 的「因數」。"
+      },
+      {
+        id: 15,
+        group: "intermediate",
+        stars: "⭐⭐ 進階陷阱",
+        starStyle: "bg-amber-500/20 text-amber-300 border-amber-400/40",
+        focus: "平方數的因數列舉",
+        title: "雙胞胎因數「6」",
+        questionHtml: "寫出 <span class='kw'>36 的所有因數</span>。",
+        options: null,
+        clue: "數一數小獅寫了幾個「6」？寫一個數的因數時，相同的數字需要寫兩次嗎？",
+        xiaomingAnswer: "「1，2，3，4，6，6，9，12，18，36」",
+        xiaomingReason: "我用乘法配對：1×36、2×18、3×12、4×9、6×6，全部數字我都抄下來了！",
+        errorExplanation: "6 × 6 = 36 雖然有兩個 6，但「6」是同一個因數，列出所有因數時不可以重複寫兩次！",
+        correctAnswer: "1，2，3，4，6，9，12，18，36（共 9 個）",
+        teacherTip: "當遇到平方數（如 16=4×4, 25=5×5, 36=6×6）時，重複的因數只能寫一次，所以這類數字的因數總數會是單數個！"
+      },
+      {
+        id: 16,
+        group: "intermediate",
+        stars: "⭐⭐ 進階陷阱",
+        starStyle: "bg-amber-500/20 text-amber-300 border-amber-400/40",
+        focus: "辨識 100 以內合成數",
+        title: "偽質數大搜查（一）",
+        questionHtml: "判斷：<span class='kw'>35 和 81</span> 都是質數嗎？",
+        options: null,
+        clue: "35 的個位是 5，81 的十位加個位是 8+1=9，想想乘法口訣表！",
+        xiaomingAnswer: "「是！因為它們的個位都不是雙數！」",
+        xiaomingReason: "35 和 81 都是單數，單數不能被 2 整除，所以它們都是質數！",
+        errorExplanation: "單數不等於質數！35 可以被 5 和 7 整除（5×7=35），81 可以被 3 和 9 整除（9×9=81），它們都是合成數！",
+        correctAnswer: "不是，35 和 81 都是合成數",
+        teacherTip: "看到單數不要太開心！一定要檢查能不能被 3、5、7、9 整除。35 和 81 是評估最愛考的「偽質數」陷阱！"
+      },
+      {
+        id: 17,
+        group: "intermediate",
+        stars: "⭐⭐ 進階陷阱",
+        starStyle: "bg-amber-500/20 text-amber-300 border-amber-400/40",
+        focus: "公倍數的倍數規律",
+        title: "第 4 個公倍數怎麼算？",
+        questionHtml: "3 和 8 的<span class='kw'>第 1 個公倍數是 24</span>，那麼<span class='kw'>第 4 個公倍數</span>是多少？",
+        options: null,
+        clue: "第 1 個公倍數是 24×1=24，第 2 個是 24×2=48…… 第 4 個要用加法還是乘法？",
+        xiaomingAnswer: "「24 + 4 = 28！」",
+        xiaomingReason: "第 1 個是 24，要找第 4 個，我就直接把 24 加上 4，等於 28！",
+        errorExplanation: "粗心小獅把「倍數」當成「加 1」了！公倍數是最小公倍數（24）的 1 倍、2 倍、3 倍、4 倍，要用乘法！",
+        correctAnswer: "96",
+        teacherTip: "超重要規律：「兩個數的公倍數，就是它們最小公倍數（L.C.M.）的倍數！」第 4 個公倍數 = 24 × 4 = 96。"
+      },
+      {
+        id: 18,
+        group: "intermediate",
+        stars: "⭐⭐ 進階陷阱",
+        starStyle: "bg-amber-500/20 text-amber-300 border-amber-400/40",
+        focus: "辨識 100 以內質數",
+        title: "找出真正的質數",
+        questionHtml: "以下哪個數<span class='kw'>不是合成數</span>？",
+        options: ["A. 21", "B. 27", "C. 41", "D. 77"],
+        clue: "「不是合成數」就是指「質數」。用乘法表檢查 21、27 和 77！",
+        xiaomingAnswer: "「我選 A（21）！」",
+        xiaomingReason: "21 看起來很特別，應該不是合成數吧？",
+        errorExplanation: "21 = 3 × 7，27 = 3 × 9，77 = 7 × 11，這三個數都有超過 2 個因數，全部都是合成數！",
+        correctAnswer: "C. 41",
+        teacherTip: "做選擇題時用「排除法」：逐個拆解選項的乘法，21(3×7)、27(3×9)、77(7×11) 都能拆開，只有 41 拆不開，就是質數！"
+      },
+      {
+        id: 19,
+        group: "intermediate",
+        stars: "⭐⭐ 進階陷阱",
+        starStyle: "bg-amber-500/20 text-amber-300 border-amber-400/40",
+        focus: "找出兩個數的所有公因數",
+        title: "寫漏了「所有」公因數",
+        questionHtml: "列出 24 和 36 的<span class='kw'>所有公因數</span>。",
+        options: null,
+        clue: "小獅只寫了 1 個數字，但題目問的是「所有」公因數喔！12 的因數也都是它們的公因數嗎？",
+        xiaomingAnswer: "「答案：12」",
+        xiaomingReason: "我用短除法很快就算出 24 和 36 的最大公因數是 12，寫 12 就搞定了！",
+        errorExplanation: "題目問的是「所有公因數」，不是「最大公因數」！只寫 12 漏掉了其他 5 個公因數，會全題 0 分！",
+        correctAnswer: "1，2，3，4，6，12",
+        teacherTip: "審題圈出「所有」！秘訣：先找到最大公因數是 12，再把「12 的所有因數（1, 2, 3, 4, 6, 12）」寫出來，就是全部公因數！"
+      },
+      {
+        id: 20,
+        group: "intermediate",
+        stars: "⭐⭐ 進階陷阱",
+        starStyle: "bg-amber-500/20 text-amber-300 border-amber-400/40",
+        focus: "進階合成數辨識",
+        title: "偽質數大搜查（二）",
+        questionHtml: "判斷：<span class='kw'>51 和 91</span> 都是質數嗎？",
+        options: null,
+        clue: "試試看用 3 去除 51（5+1=6），再用 7 去除 91（91 ÷ 7 = ?）！",
+        xiaomingAnswer: "「是！51 和 91 肯定都是質數！」",
+        xiaomingReason: "九九乘法表裡面根本沒有 51 和 91 的答案，所以它們一定不能被整除！",
+        errorExplanation: "九九乘法表只背到 9×9=81，但除法可以超過 9！51 = 3 × 17，91 = 7 × 13，它們都是大魔王級的「偽質數」！",
+        correctAnswer: "不是，51 和 91 都是合成數",
+        teacherTip: "特別記住這兩個「超級偽質數」：51（3×17）和 91（7×13），考試看到它們千萬不要當成質數！"
+      },
+      {
+        id: 21,
+        group: "intermediate",
+        stars: "⭐⭐ 進階陷阱",
+        starStyle: "bg-amber-500/20 text-amber-300 border-amber-400/40",
+        focus: "找出兩個數的公倍數",
+        title: "只檢查了一半的公倍數",
+        questionHtml: "以下哪個數是 <span class='kw'>4 和 18 的公倍數</span>？",
+        options: ["A. 4", "B. 18", "C. 48", "D. 72"],
+        clue: "公倍數必須「同時」被 4 和 18 整除！48 可以被 4 整除，那 48 可以被 18 整除嗎？",
+        xiaomingAnswer: "「我選 C（48）！」",
+        xiaomingReason: "因為 48 ÷ 4 = 12，剛好除盡，所以 48 就是公倍數！",
+        errorExplanation: "粗心小獅只檢查了 4，忘記檢查 18！48 ÷ 18 = 2 …… 12，除不盡，所以 48 只是 4 的倍數，不是 18 的倍數。",
+        correctAnswer: "D. 72",
+        teacherTip: "公倍數的意思是「共同的倍數」，兩個數都要除得盡才算數！72 ÷ 4 = 18 且 72 ÷ 18 = 4，所以 72 才是正解。"
+      },
+      {
+        id: 22,
+        group: "intermediate",
+        stars: "⭐⭐ 進階陷阱",
+        starStyle: "bg-amber-500/20 text-amber-300 border-amber-400/40",
+        focus: "公倍數與 L.C.M. 關係",
+        title: "48 是第幾個公倍數？",
+        questionHtml: "如果 R 和 S 的 <span class='kw'>L.C.M. 是 16</span>，那麼 <span class='kw'>48</span> 是 R 和 S 的第 _______ 個公倍數。",
+        options: null,
+        clue: "列出 16 的倍數：第 1 個是 16，第 2 個是 32，那麼第 3 個是多少？",
+        xiaomingAnswer: "「第 32 個公倍數！」",
+        xiaomingReason: "題目給了 48 和 16，我就用 48 − 16 = 32，所以是第 32 個！",
+        errorExplanation: "求「第幾個倍數」要用除法，不是減法！應該看 48 裡面有幾個 16。",
+        correctAnswer: "3（第 3 個）",
+        teacherTip: "因為公倍數是 L.C.M.（16）的倍數，所以用 48 ÷ 16 = 3，立刻知道 48 是第 3 個公倍數！"
+      },
+
+      // ================= 第 23-30 題：終極挑戰站 =================
+      {
+        id: 23,
+        group: "challenge",
+        stars: "⭐⭐⭐ 終極挑戰",
+        starStyle: "bg-rose-500/20 text-rose-300 border-rose-400/40",
+        focus: "點算因數總數量",
+        title: "84 共有多少個因數？",
+        questionHtml: "填空：<span class='kw'>84 共有</span> __________ <span class='kw'>個因數</span>。",
+        options: null,
+        clue: "用頭尾配對法慢慢數：1×84、2×42、3×28、4×21、6×14、7×12…… 看看小獅漏了哪一對？",
+        xiaomingAnswer: "「共有 10 個因數！」",
+        xiaomingReason: "我數了 1×84、2×42、3×28、4×21、7×12，總共 5 對，就是 10 個！",
+        errorExplanation: "粗心小獅在 4 和 7 之間跳過了「6」！84 ÷ 6 = 14，漏了 6 和 14 這一對拍檔！",
+        correctAnswer: "12 個",
+        teacherTip: "84 是評估常見大魔王！配對時一定要按順序 1, 2, 3, 4, 5(X), 6, 7 逐個試除：1×84, 2×42, 3×28, 4×21, 6×14, 7×12，共 6 對 = 12 個！"
+      },
+      {
+        id: 24,
+        group: "challenge",
+        stars: "⭐⭐⭐ 終極挑戰",
+        starStyle: "bg-rose-500/20 text-rose-300 border-rose-400/40",
+        focus: "逆向推算公因數",
+        title: "逆向思維：神秘的公因數 ★",
+        questionHtml: "如果 <span class='kw'>12 是 36 和 ★ 的公因數</span>，★ 可能是下列哪一個數？",
+        options: ["A. 6", "B. 11", "C. 24", "D. 27"],
+        clue: "12 是 ★ 的「因數」，反過來說，★ 必須是 12 的「倍數」，所以 ★ 一定大於或等於 12！",
+        xiaomingAnswer: "「我選 A（6）！」",
+        xiaomingReason: "因為 12 ÷ 6 = 2 剛好除盡，所以 6 一定就是那個神秘數字 ★！",
+        errorExplanation: "粗心小獅又看反方向了！既然 12 是 ★ 的因數，★ 就必須能被 12 整除，所以 ★ 絕對不可能比 12 小！",
+        correctAnswer: "C. 24",
+        teacherTip: "逆向思維轉換：「12 是 ★ 的因數」＝「★ 是 12 的倍數」。列出 12 的倍數：12, 24, 36…… 選項中只有 24 符合！"
+      },
+      {
+        id: 25,
+        group: "challenge",
+        stars: "⭐⭐⭐⭐ 終極挑戰",
+        starStyle: "bg-rose-500/20 text-rose-300 border-rose-400/40",
+        focus: "最大公因數生活應用題",
+        title: "應用題：平分文具裝袋",
+        questionHtml: "老師要把 72 枝筆和 48 本筆記本<span class='kw'>平分</span>裝進袋子，每袋數量相同無剩餘，<span class='kw'>最多</span>可裝多少袋？",
+        options: null,
+        clue: "用常識想一想：老師只有 72 枝筆，如果裝成 144 袋，每袋連 1 枝筆都分不到！",
+        xiaomingAnswer: "「最多可以裝 144 袋！」",
+        xiaomingReason: "題目問『最多』，我就找 72 和 48 的最小公倍數（L.C.M.），算出來是 144 袋！",
+        errorExplanation: "粗心小獅一看到「最多」就亂用 L.C.M.！把物品「平分」裝袋，袋子數量一定比原本的物品少，應該找公因數！",
+        correctAnswer: "24 袋",
+        teacherTip: "應用題關鍵字秘訣：看到「平分、裝袋、最多」（東西被分開、變小），要找「最大公因數（H.C.F.）」。72 和 48 的 H.C.F. = 24。"
+      },
+      {
+        id: 26,
+        group: "challenge",
+        stars: "⭐⭐⭐⭐ 終極挑戰",
+        starStyle: "bg-rose-500/20 text-rose-300 border-rose-400/40",
+        focus: "最小公倍數生活應用題",
+        title: "應用題：夏令營排隊集合",
+        questionHtml: "夏令營小朋友<span class='kw'>每 6 人一排</span>或<span class='kw'>每 16 人一排</span>都剛好排完，<span class='kw'>最少</span>有多少人？",
+        options: null,
+        clue: "每 16 人一排都能排完，總人數最少也要有 16 人吧，怎麼可能只有 2 個人呢？",
+        xiaomingAnswer: "「最少有 2 人！」",
+        xiaomingReason: "題目問『最少』，我就找 6 和 16 的最大公因數（H.C.F.），算出來是 2 人！",
+        errorExplanation: "只有 2 個人根本排不成「每 6 人一排」或「每 16 人一排」！排隊人數是 6 和 16 的倍數，應該找公倍數！",
+        correctAnswer: "48 人",
+        teacherTip: "應用題關鍵字秘訣：看到「排隊、集合、最少」（人數累積變多），要找「最小公倍數（L.C.M.）」。6 和 16 的 L.C.M. = 48。"
+      },
+      {
+        id: 27,
+        group: "challenge",
+        stars: "⭐⭐⭐⭐ 終極挑戰",
+        starStyle: "bg-rose-500/20 text-rose-300 border-rose-400/40",
+        focus: "逆向推算公倍數",
+        title: "逆向思維：神秘的公倍數 A",
+        questionHtml: "如果 <span class='kw'>30 是 A 和 15 的公倍數</span>，A 可能是下列哪一個數？",
+        options: ["A. 10", "B. 20", "C. 45", "D. 60"],
+        clue: "30 是 A 的「倍數」，反過來說，A 必須是 30 的「因數」，所以 A 一定小於或等於 30！",
+        xiaomingAnswer: "「我選 D（60）！」",
+        xiaomingReason: "因為 60 是 30 的倍數，所以 60 一定就是 A！",
+        errorExplanation: "既然 30 是 A 的公倍數，代表 30 可以被 A 整除！60 比 30 還要大，30 怎麼可能被 60 整除呢？",
+        correctAnswer: "A. 10",
+        teacherTip: "逆向思維轉換：「30 是 A 的倍數」＝「A 是 30 的因數」。30 的因數有 1, 2, 3, 5, 6, 10, 15, 30，選項中只有 10 符合！"
+      },
+      {
+        id: 28,
+        group: "challenge",
+        stars: "⭐⭐⭐⭐ 終極挑戰",
+        starStyle: "bg-rose-500/20 text-rose-300 border-rose-400/40",
+        focus: "點算因數總數量",
+        title: "60 共有多少個因數？",
+        questionHtml: "填空：<span class='kw'>60 共有</span> __________ <span class='kw'>個因數</span>。",
+        options: null,
+        clue: "60 的個位是 0，代表它一定可以被「5」整除喔！5 乘以多少等於 60？",
+        xiaomingAnswer: "「共有 10 個因數！」",
+        xiaomingReason: "我數了 1×60、2×30、3×20、4×15、6×10，總共 5 對 = 10 個！",
+        errorExplanation: "粗心小獅在 4 和 6 之間漏掉了「5」！5 × 12 = 60，少數了 5 和 12 這一對拍檔！",
+        correctAnswer: "12 個",
+        teacherTip: "60 也是因數超多的數字！按順序 1, 2, 3, 4, 5, 6 檢查：1×60, 2×30, 3×20, 4×15, 5×12, 6×10，共 6 對 = 12 個！"
+      },
+      {
+        id: 29,
+        group: "challenge",
+        stars: "⭐⭐⭐⭐ 終極挑戰",
+        starStyle: "bg-rose-500/20 text-rose-300 border-rose-400/40",
+        focus: "L.C.M. 時間應用題",
+        title: "應用題：巴士同時開出",
+        questionHtml: "A 線巴士<span class='kw'>每 12 分鐘</span>開出一班，B 線<span class='kw'>每 18 分鐘</span>開出一班。早上 8:00 同時開出後，<span class='kw'>最快幾時</span>再次同時開出？",
+        options: null,
+        clue: "每 12 分鐘和每 18 分鐘開出一班，要找它們「同時」再次開出的時間，就是找 12 和 18 的 L.C.M.！",
+        xiaomingAnswer: "「早上 8:18！」",
+        xiaomingReason: "我選比較慢的那班車，18 分鐘後 8:00 + 18 分鐘 = 8:18！",
+        errorExplanation: "8:18 時 B 線巴士開出了，但 A 線巴士只在 8:12 和 8:24 開出，8:18 根本沒有同時開出！",
+        correctAnswer: "早上 8:36（8 時 36 分）",
+        teacherTip: "「同時再次發生」就是找最小公倍數（L.C.M.）！12 和 18 的 L.C.M. 是 36，所以 36 分鐘後（早上 8:36）兩車會再次同時開出。"
+      },
+      {
+        id: 30,
+        group: "challenge",
+        stars: "⭐⭐⭐⭐ 終極挑戰",
+        starStyle: "bg-rose-500/20 text-rose-300 border-rose-400/40",
+        focus: "H.C.F. 雙重審題綜合題",
+        title: "終極綜合大挑戰：分波波糖與曲奇",
+        questionHtml: "把 48 粒波波糖和 36 塊曲奇<span class='kw'>平分</span>給小朋友，每人分得數量相同無剩餘，<span class='kw'>最多</span>可分給多少人？<span class='kw'>每人分得多少粒波波糖</span>？",
+        options: null,
+        clue: "小獅算對了最多可分給 12 人，但第二問問的是「波波糖（48 粒）」平分給 12 人，每人分得幾粒？",
+        xiaomingAnswer: "「最多可分給 12 人，每人分得 3 粒波波糖！」",
+        xiaomingReason: "48 和 36 的 H.C.F. 是 12 人！然後我用 36 ÷ 12 = 3 粒！",
+        errorExplanation: "粗心小獅第一問算對了 12 人，但第二問看錯數字了！36 是「曲奇」的數量，題目問的是「波波糖（48 粒）」！",
+        correctAnswer: "最多 12 人；每人分得 4 粒波波糖",
+        teacherTip: "終極雙重審題：第一問用 H.C.F. 算出最多 12 人；第二問要看清楚問哪一種食物，波波糖有 48 粒，48 ÷ 12 = 4 粒！"
+      }
+    ];
+
+    // 狀態變數
+    let currentFilter = 'all';
+    let filteredCases = [...allCases];
+    let currentIndex = 0;
+    let solvedSet = new Set();
+    let keywordsHighlighted = false;
+    let clueShown = false;
+    let soundEnabled = true;
+
+    // 計時器變數
+    let timeLeft = 30;
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    // 分組計分板變數
+    const teams = [
+      { name: "第 1 組", score: 0, border: "border-sky-400", text: "text-sky-300" },
+      { name: "第 2 組", score: 0, border: "border-emerald-400", text: "text-emerald-300" },
+      { name: "第 3 組", score: 0, border: "border-amber-400", text: "text-amber-300" },
+      { name: "第 4 組", score: 0, border: "border-rose-400", text: "text-rose-300" }
+    ];
+
+    // 音效引擎 (Tone.js)
+    function playSound(type) {
+      if (!soundEnabled || typeof Tone === 'undefined') return;
+      try {
+        if (Tone.context.state !== 'running') Tone.start();
+        const synth = new Tone.Synth().toDestination();
+        const now = Tone.now();
+        if (type === 'click') {
+          synth.triggerAttackRelease("C5", "32n", now);
+        } else if (type === 'highlight') {
+          synth.triggerAttackRelease("E5", "16n", now);
+        } else if (type === 'clue') {
+          synth.triggerAttackRelease("G5", "16n", now);
+        } else if (type === 'reveal') {
+          synth.triggerAttackRelease("C5", "16n", now);
+          synth.triggerAttackRelease("E5", "16n", now + 0.08);
+          synth.triggerAttackRelease("G5", "16n", now + 0.16);
+          synth.triggerAttackRelease("C6", "8n", now + 0.24);
+        } else if (type === 'score') {
+          synth.triggerAttackRelease("A5", "32n", now);
+        } else if (type === 'alarm') {
+          synth.triggerAttackRelease("A4", "16n", now);
+          synth.triggerAttackRelease("A4", "16n", now + 0.15);
+          synth.triggerAttackRelease("A4", "8n", now + 0.3);
+        }
+      } catch (e) {
+        console.warn("Audio skipped", e);
+      }
+    }
+
+    // 初始化
+    function init() {
+      refreshAllMascots();
+      renderScoreboard();
+      updateRankUI();
+      loadCase(0);
+    }
+
+    // ================= 分類篩選功能 =================
+    function setFilter(groupName) {
+      currentFilter = groupName;
+      playSound('click');
+
+      // 更新按鈕樣式
+      const btnIds = ['all', 'basic', 'intermediate', 'challenge'];
+      btnIds.forEach(id => {
+        const btn = document.getElementById(`filter-${id}`);
+        if (id === groupName) {
+          btn.className = "filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer bg-amber-400 text-slate-950 shadow";
+        } else {
+          const colorMap = {
+            all: "text-slate-300 border-slate-600",
+            basic: "text-emerald-300 border-emerald-500/30",
+            intermediate: "text-amber-300 border-amber-500/30",
+            challenge: "text-rose-300 border-rose-500/30"
+          };
+          btn.className = `filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 hover:bg-slate-700 border ${colorMap[id]}`;
+        }
+      });
+
+      if (groupName === 'all') {
+        filteredCases = [...allCases];
+      } else {
+        filteredCases = allCases.filter(c => c.group === groupName);
+      }
+
+      loadCase(0);
+    }
+
+    // ================= 載入指定題目 =================
+    function loadCase(index) {
+      if (index < 0 || index >= filteredCases.length) return;
+      currentIndex = index;
+      keywordsHighlighted = false;
+      clueShown = false;
+      resetTimer();
+
+      const data = filteredCases[index];
+      const isSolved = solvedSet.has(data.id);
+      // 更新標頭徽章與評估重點
+      document.getElementById('case-number-badge').textContent = `案件 #${data.id}`;
+      const diffBadge = document.getElementById('difficulty-badge');
+      diffBadge.textContent = data.stars;
+      diffBadge.className = `${data.starStyle} border px-3.5 py-1 rounded-full text-sm sm:text-base font-black`;
+      document.getElementById('focus-badge').textContent = `📌 評估重點：${data.focus}`;
+      document.getElementById('case-title-badge').textContent = data.title;
+
+      // 更新已破案標籤
+      const solvedTag = document.getElementById('solved-tag');
+      if (isSolved) {
+        solvedTag.classList.remove('hidden');
+      } else {
+        solvedTag.classList.add('hidden');
+      }
+
+      // 重設重點字眼按鈕
+      const kwBtn = document.getElementById('keyword-btn');
+      const kwText = document.getElementById('keyword-btn-text');
+      kwBtn.className = "flex items-center gap-1.5 px-4 py-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border-2 border-rose-500/50 rounded-2xl font-black text-sm sm:text-base transition active:scale-95 cursor-pointer shadow";
+      kwText.textContent = "圈出題目重點字眼";
+
+      // 渲染題目與選項
+      document.getElementById('question-text').innerHTML = data.questionHtml;
+      const optionsGrid = document.getElementById('options-grid');
+      if (data.options) {
+        optionsGrid.classList.remove('hidden');
+        optionsGrid.innerHTML = data.options.map(opt => `
+          <div class="bg-slate-100 border-2 border-slate-300 rounded-2xl px-4 py-3 text-xl sm:text-2xl font-black text-slate-800 text-center shadow-sm">
+            ${opt}
+          </div>
+        `).join('');
+      } else {
+        optionsGrid.classList.add('hidden');
+        optionsGrid.innerHTML = '';
+      }
+
+      // 渲染粗心小獅原圖立繪與回答（直接用課室白板合照圖）
+      const lionFrameEl = document.getElementById('lion-mascot-frame');
+      const moodTag = document.getElementById('xiaoming-mood-tag');
+      
+      lionFrameEl.innerHTML = buildMascotStage('classroom', '課室小獅與小熊', 'confident');
+      lionFrameEl.className = "w-36 h-36 sm:w-44 sm:h-44 rounded-2xl mascot-card overflow-hidden flex items-center justify-center transition-all duration-300 relative p-1";
+      moodTag.textContent = "粗心小獅：自信滿滿 😎";
+      moodTag.className = "mt-2 bg-amber-400 text-slate-950 text-xs sm:text-sm font-black px-3 py-1 rounded-full shadow";
+
+      document.getElementById('xiaoming-answer').textContent = data.xiaomingAnswer;
+      document.getElementById('xiaoming-reason').textContent = data.xiaomingReason;
+
+      // 重設線索框與真相區
+      document.getElementById('clue-box').classList.add('hidden');
+      document.getElementById('clue-text').textContent = data.clue;
+      document.getElementById('truth-panel').classList.add('hidden');
+
+      // 預填真相資料
+      document.getElementById('error-explanation').textContent = data.errorExplanation;
+      document.getElementById('correct-answer').textContent = data.correctAnswer;
+      document.getElementById('teacher-tip').textContent = data.teacherTip;
+
+      // 更新上下題按鈕狀態與底部進度文字
+      document.getElementById('prev-btn').disabled = index === 0;
+      document.getElementById('next-btn').disabled = index === filteredCases.length - 1;
+      document.getElementById('next-top-btn').disabled = index === filteredCases.length - 1;
+      document.getElementById('footer-progress-label').textContent = `目前顯示：第 ${index + 1} / ${filteredCases.length} 題（全庫題號 #${data.id}）`;
+    }
+
+    function changeRound(delta) {
+      const target = currentIndex + delta;
+      if (target >= 0 && target < filteredCases.length) {
+        playSound('click');
+        loadCase(target);
+      }
+    }
+
+    // ================= 互動功能：線索、重點字眼、揭曉真相 =================
+    function toggleClue() {
+      clueShown = !clueShown;
+      const clueBox = document.getElementById('clue-box');
+      const lionFrameEl = document.getElementById('lion-mascot-frame');
+      const moodTag = document.getElementById('xiaoming-mood-tag');
+
+      if (clueShown) {
+        clueBox.classList.remove('hidden');
+        playSound('clue');
+        // 小獅變成抓頭疑惑狀態
+        if (document.getElementById('truth-panel').classList.contains('hidden')) {
+          lionFrameEl.innerHTML = buildMascotStage('classroom', '課室小獅與小熊', 'thinking');
+          moodTag.textContent = "粗心小獅：抓頭疑惑 🤔";
+          moodTag.className = "mt-2 bg-indigo-500 text-white text-xs sm:text-sm font-black px-3 py-1 rounded-full shadow";
+        }
+      } else {
+        clueBox.classList.add('hidden');
+        if (document.getElementById('truth-panel').classList.contains('hidden')) {
+          lionFrameEl.innerHTML = buildMascotStage('classroom', '課室小獅與小熊', 'confident');
+          moodTag.textContent = "粗心小獅：自信滿滿 😎";
+          moodTag.className = "mt-2 bg-amber-400 text-slate-950 text-xs sm:text-sm font-black px-3 py-1 rounded-full shadow";
+        }
+        playSound('click');
+      }
+    }
+
+    function toggleKeywords() {
+      keywordsHighlighted = !keywordsHighlighted;
+      playSound('highlight');
+
+      const kws = document.querySelectorAll('#question-text .kw');
+      const kwBtn = document.getElementById('keyword-btn');
+      const kwText = document.getElementById('keyword-btn-text');
+
+      kws.forEach(el => {
+        if (keywordsHighlighted) {
+          el.classList.add('kw-active');
+        } else {
+          el.classList.remove('kw-active');
+        }
+      });
+
+      if (keywordsHighlighted) {
+        kwBtn.className = "flex items-center gap-1.5 px-4 py-2 bg-rose-600 text-white border-2 border-rose-400 rounded-2xl font-black text-sm sm:text-base transition active:scale-95 cursor-pointer shadow-lg";
+        kwText.textContent = "已圈出重點字眼";
+      } else {
+        kwBtn.className = "flex items-center gap-1.5 px-4 py-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border-2 border-rose-500/50 rounded-2xl font-black text-sm sm:text-base transition active:scale-95 cursor-pointer shadow";
+        kwText.textContent = "圈出題目重點字眼";
+      }
+    }
+
+    function revealTruth() {
+      const truthPanel = document.getElementById('truth-panel');
+      if (!truthPanel.classList.contains('hidden')) return;
+
+      playSound('reveal');
+      const data = filteredCases[currentIndex];
+
+      // 記錄破案狀態並更新晉級條
+      solvedSet.add(data.id);
+      document.getElementById('solved-tag').classList.remove('hidden');
+      updateRankUI();
+
+      // 隨機顯示老師鼓勵金句
+      const randomMsg = encouragements[Math.floor(Math.random() * encouragements.length)];
+      document.getElementById('encouragement-text').textContent = randomMsg;
+
+      // 破案時直接顯示 1st 冠軍獎盃與 100 分測試卷原圖
+      const celebrateSlot = document.getElementById('celebrate-mascot-slot');
+      const celebrateLabel = document.getElementById('celebrate-badge-label');
+      if (celebrateSlot) {
+        celebrateSlot.innerHTML = buildMascotStage('trophy100', '1st獎盃與100分滿分', 'celebrate_duo');
+      }
+      if (celebrateLabel) {
+        celebrateLabel.textContent = '🏆💯 恭喜破案！1st 冠軍獎盃與 100 分滿分！';
+      }
+
+      // 小獅立繪同步切換成 100 分慶祝原圖
+      const lionFrameEl = document.getElementById('lion-mascot-frame');
+      const moodTag = document.getElementById('xiaoming-mood-tag');
+      lionFrameEl.innerHTML = buildMascotStage('trophy100', '100分滿分慶祝', 'shocked');
+      lionFrameEl.className = "w-36 h-36 sm:w-44 sm:h-44 rounded-2xl mascot-card overflow-hidden flex items-center justify-center scale-105 ring-4 ring-amber-400 animate-mascot-shock transition-all duration-300 relative p-1";
+      moodTag.textContent = "粗心小獅：學會拿 100 分啦！🎉";
+      moodTag.className = "mt-2 bg-emerald-500 text-white text-xs sm:text-sm font-black px-3 py-1 rounded-full shadow";
+
+      // 自動圈出重點字眼
+      if (!keywordsHighlighted) {
+        toggleKeywords();
+      }
+
+      // 顯示真相面板
+      truthPanel.classList.remove('hidden');
+
+      // 觸發全螢幕彩帶特效
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 75,
+          spread: 75,
+          origin: { y: 0.65 }
+        });
+      }
+    }
+
+    // ================= 五大偵探徽章晉級系統 =================
+    function updateRankUI() {
+      const count = solvedSet.size;
+      const pct = Math.round((count / allCases.length) * 100);
+      document.getElementById('rank-progress-bar').style.width = `${pct}%`;
+      document.getElementById('solved-count-text').textContent = `已破 ${count} / ${allCases.length} 案`;
+
+      let icon = "🔰";
+      let title = "見習小偵探";
+      if (count >= 25) {
+        icon = "👑";
+        title = "何德心傳奇神探";
+      } else if (count >= 18) {
+        icon = "🥇";
+        title = "黃金神探";
+      } else if (count >= 10) {
+        icon = "🥈";
+        title = "銀章偵探";
+      } else if (count >= 4) {
+        icon = "🥉";
+        title = "銅章偵探";
+      }
+
+      document.getElementById('rank-icon').textContent = icon;
+      document.getElementById('rank-title').textContent = title;
+    }
+
+    // ================= 快速跳題目錄彈窗 =================
+    function toggleCatalogModal() {
+      const modal = document.getElementById('catalog-modal');
+      const isHidden = modal.classList.contains('hidden');
+      playSound('click');
+
+      if (isHidden) {
+        renderCatalogGrid();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function renderCatalogGrid() {
+      const grid = document.getElementById('catalog-grid');
+      grid.innerHTML = allCases.map((c, idx) => {
+        const isSolved = solvedSet.has(c.id);
+        const isCurrent = filteredCases[currentIndex] && filteredCases[currentIndex].id === c.id;
+        
+        let cardStyle = "bg-slate-800 border-slate-700 hover:border-amber-400";
+        if (isCurrent) {
+          cardStyle = "bg-amber-500/20 border-amber-400 ring-2 ring-amber-400";
+        } else if (isSolved) {
+          cardStyle = "bg-emerald-950/70 border-emerald-500/60 hover:border-emerald-400";
+        }
+
+        return `
+          <button onclick="jumpToCase(${c.id})" class="p-3 rounded-2xl border-2 text-left transition flex flex-col justify-between gap-1.5 cursor-pointer ${cardStyle}">
+            <div class="flex items-center justify-between w-full">
+              <span class="font-black text-base text-amber-300">#${c.id}</span>
+              <span class="text-xs font-bold">${isSolved ? '✅ 已破案' : c.stars.split(' ')[0]}</span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-slate-200 line-clamp-2 leading-snug">
+              ${c.title}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function jumpToCase(caseId) {
+      // 切換回「全部 30 題」以確保任何題號都能直接跳轉
+      setFilter('all');
+      const targetIdx = allCases.findIndex(c => c.id === caseId);
+      if (targetIdx !== -1) {
+        loadCase(targetIdx);
+      }
+      document.getElementById('catalog-modal').classList.add('hidden');
+    }
+
+    // ================= 30 秒白板倒數計時器 =================
+    function toggleTimer() {
+      const btn = document.getElementById('timer-toggle-btn');
+      if (isTimerRunning) {
+        clearInterval(timerInterval);
+        isTimerRunning = false;
+        btn.textContent = "繼續";
+        btn.classList.replace('bg-amber-400', 'bg-emerald-500');
+      } else {
+        if (timeLeft <= 0) timeLeft = 30;
+        isTimerRunning = true;
+        btn.textContent = "暫停";
+        btn.classList.replace('bg-emerald-500', 'bg-amber-400');
+        playSound('click');
+
+        timerInterval = setInterval(() => {
+          timeLeft--;
+          updateTimerUI();
+          if (timeLeft <= 5 && timeLeft > 0) {
+            playSound('click');
+          }
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            btn.textContent = "重設";
+            playSound('alarm');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      isTimerRunning = false;
+      timeLeft = 30;
+      const btn = document.getElementById('timer-toggle-btn');
+      btn.textContent = "開始";
+      btn.classList.remove('bg-amber-400');
+      btn.classList.add('bg-emerald-500');
+      updateTimerUI();
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById('timer-display');
+      display.textContent = `⏱️ ${timeLeft}s`;
+      display.classList.remove('text-emerald-400', 'text-amber-400', 'text-white', 'timer-urgent');
+
+      if (timeLeft <= 5 && timeLeft > 0) {
+        display.classList.add('text-white', 'timer-urgent');
+      } else if (timeLeft <= 10) {
+        display.classList.add('text-amber-400');
+      } else {
+        display.classList.add('text-emerald-400');
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    // ================= 分組計分板功能 =================
+    function toggleScoreboard() {
+      document.getElementById('scoreboard-panel').classList.toggle('hidden');
+      playSound('click');
+    }
+
+    function renderScoreboard() {
+      const container = document.getElementById('teams-container');
+      container.innerHTML = teams.map((t, idx) => `
+        <div class="bg-slate-900 border-2 ${t.border} rounded-2xl p-3 flex items-center justify-between shadow">
+          <div>
+            <div class="font-black text-sm sm:text-base ${t.text}">${t.name}</div>
+            <div class="text-2xl sm:text-3xl font-black text-white tabular-nums">${t.score} <span class="text-xs font-normal text-slate-400">分</span></div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="updateScore(${idx}, -1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-black text-lg active:scale-90 transition cursor-pointer">-1</button>
+            <button onclick="updateScore(${idx}, 1)" class="w-10 h-10 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-lg shadow active:scale-90 transition cursor-pointer">+1</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateScore(idx, delta) {
+      teams[idx].score = Math.max(0, teams[idx].score + delta);
+      playSound('score');
+      renderScoreboard();
+    }
+
+    function resetAllScores() {
+      teams.forEach(t => t.score = 0);
+      playSound('click');
+      renderScoreboard();
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
